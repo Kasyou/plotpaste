@@ -411,7 +411,7 @@ function formatValue(v) {
   else if (abs >= 1000) out = v.toLocaleString('en-US', { maximumFractionDigits: 0 });
   else if (abs >= 10) out = trimNumber(v, 1);
   else if (abs >= 1) out = trimNumber(v, 2);
-  else out = trimNumber(v, 3);
+  else out = Number(v.toPrecision(3)).toString();
   return out;
 }
 
