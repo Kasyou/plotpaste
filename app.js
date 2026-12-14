@@ -255,6 +255,20 @@ function buildTable(text, headerOverride) {
   const rows = parseDelimited(clean, delim.ch);
   if (!rows.length) throw new Error('Paste a table or a column of numbers to begin.');
 
+  // Markdown-style pipe tables: drop the outer pipes and the |---|---| row.
+  if (delim.ch === '|') {
+    for (const row of rows) {
+      if (row.length > 1 && row[0].trim() === '') row.shift();
+      if (row.length > 1 && row[row.length - 1].trim() === '') row.pop();
+    }
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (rows[i].length && rows[i].every((cell) => /^:?-{2,}:?$/.test(cell.trim()))) {
+        rows.splice(i, 1);
+      }
+    }
+    if (!rows.length) throw new Error('That pipe table has no data rows.');
+  }
+
   const width = Math.max(...rows.map((r) => r.length));
   for (const row of rows) {
     while (row.length < width) row.push('');
@@ -851,6 +865,21 @@ function buildSVG(table, width, height, opts = {}) {
         for (const pt of seriesPoints[j]) {
           if (!pt) continue;
           svg += `<circle cx="${pt.x.toFixed(2)}" cy="${pt.y.toFixed(2)}" r="${radius}" fill="${color}" stroke="${theme.bg}" stroke-width="1.5" opacity="${state.chartType === 'scatter' ? 0.88 : 1}"/>`;
+        }
+      }
+    } else if (state.chartType === 'area') {
+      // An isolated area point has no line or fill, so give it a dot.
+      for (let j = 0; j < series.length; j++) {
+        const color = theme.palette[series[j].colorIndex % theme.palette.length];
+        const pts = seriesPoints[j];
+        for (let i = 0; i < pts.length; i++) {
+          const pt = pts[i];
+          if (!pt) continue;
+          const prev = i > 0 ? pts[i - 1] : null;
+          const next = i < pts.length - 1 ? pts[i + 1] : null;
+          if (!prev && !next) {
+            svg += `<circle cx="${pt.x.toFixed(2)}" cy="${pt.y.toFixed(2)}" r="3" fill="${color}" stroke="${theme.bg}" stroke-width="1.5"/>`;
+          }
         }
       }
     }
