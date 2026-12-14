@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlotPaste — paste data, get a chart</title>
+  <meta name="description" content="Paste CSV, TSV or a column of numbers and get a clean, exportable chart. Line, area, bar and scatter. Runs entirely in your browser.">
+  <meta name="theme-color" content="#f2eee5">
+  <script>
+    try {
+      const t = localStorage.getItem('plotpaste-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <meta property="og:title" content="PlotPaste — paste data, get a chart">
+  <meta property="og:description" content="Paste CSV, TSV or a column of numbers and get a clean, exportable chart. No upload, no sign-up.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kasyou.github.io/plotpaste/">
+  <meta property="og:image" content="https://kasyou.github.io/plotpaste/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <rect x="7" y="21" width="6" height="12" rx="1.5" fill="#b5522b"/>
+            <rect x="17" y="13" width="6" height="20" rx="1.5" fill="#0f766e"/>
+            <rect x="27" y="8" width="6" height="25" rx="1.5" fill="#4f46e5"/>
+            <path d="M7 17.5 L17 10 L27 5.5" fill="none" stroke="#1b1815" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>PlotPaste</h1>
+          <p class="tagline">Paste data. Get a chart.</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-icon" id="themeBtn" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">
+          <svg class="icon icon-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M15.5 4.5l-1.4 1.4M5.9 14.1l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 12.7A6.6 6.6 0 0 1 7.3 4.2a6.7 6.7 0 1 0 8.5 8.5z" fill="currentColor"/></svg>
+        </button>
+        <button class="btn" id="svgBtn" type="button" title="Download the chart as an SVG">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 14.5v1.2c0 .4.3.8.8.8h11.4c.4 0 .8-.3.8-.8v-1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Export SVG</span>
+        </button>
+        <button class="btn btn-primary" id="pngBtn" type="button" title="Download the chart as a PNG">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 14.5v1.2c0 .4.3.8.8.8h11.4c.4 0 .8-.3.8-.8v-1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Export PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="data-panel" aria-label="Data">
+        <div class="panel-head">
+          <span class="eyebrow">Data</span>
+          <div class="meta">
+            <span id="rowsMeta">12 rows</span>
+            <span class="meta-dot"></span>
+            <span id="delimMeta">comma</span>
+          </div>
+        </div>
+
+        <label class="sr-only" for="dataInput">Paste CSV, TSV or numbers</label>
+        <textarea id="dataInput" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Month,Revenue,Cost&#10;Jan,1200,800&#10;Feb,1350,860&#10;Mar,1500,910">Month,Espresso,Latte,Cold Brew
+2025-01,420,610,180
+2025-02,445,655,195
+2025-03,468,690,260
+2025-04,480,720,340
+2025-05,510,760,430
+2025-06,495,745,510
+2025-07,470,710,560
+2025-08,455,690,545
+2025-09,470,705,460
+2025-10,500,735,350
+2025-11,525,770,280
+2025-12,560,820,240</textarea>
+
+        <div class="data-foot">
+          <label class="check">
+            <input type="checkbox" id="headerToggle" checked>
+            <span>First row is header</span>
+          </label>
+          <div class="data-actions">
+            <button class="btn btn-small" id="sampleBtn" type="button">Sample</button>
+            <button class="btn btn-small" id="clearBtn" type="button">Clear</button>
+          </div>
+        </div>
+        <p class="data-note">First column = X · comma, semicolon, tab or pipe separated</p>
+      </section>
+
+      <section class="chart-panel" aria-label="Chart">
+        <div class="chart-controls">
+          <div class="segmented" id="typeGroup" role="group" aria-label="Chart type">
+            <button type="button" data-type="line" aria-pressed="true">Line</button>
+            <button type="button" data-type="area" aria-pressed="false">Area</button>
+            <button type="button" data-type="bar" aria-pressed="false">Bar</button>
+            <button type="button" data-type="scatter" aria-pressed="false">Scatter</button>
+          </div>
+          <div class="series-list" id="seriesList" role="group" aria-label="Visible series"></div>
+        </div>
+
+        <div class="title-row">
+          <input class="chart-title" id="titleInput" type="text" maxlength="100" value="Coffee sales by month" placeholder="Give your chart a title" aria-label="Chart title">
+        </div>
+
+        <div class="error-banner" id="errorBanner" role="alert" hidden></div>
+
+        <div class="chart-card">
+          <div class="chart-wrap" id="chartWrap">
+            <svg id="chart" role="img" aria-label="Chart"></svg>
+            <div class="tooltip" id="tooltip" role="status" aria-live="off"></div>
+            <div class="empty-state" id="emptyState" hidden>
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="7" y="9" width="34" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".35"/>
+                <path d="M13 31V23M19 31V18M25 31V26M31 31V15M37 31V21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+              </svg>
+              <p class="empty-title">Your chart will appear here</p>
+              <p class="empty-body">Paste a CSV, TSV, or a column of numbers on the left.</p>
+            </div>
+          </div>
+          <div class="chart-foot">
+            <span id="footMeta">3 series · 12 points</span>
+            <span class="hint">Hover over the chart to inspect</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Everything stays in this browser · no uploads, no accounts</span>
+      <a href="https://github.com/Kasyou/plotpaste" aria-label="PlotPaste on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8a7.2 7.2 0 0 0-2.3 14c.4.1.5-.1.5-.3v-1.2c-2 .4-2.4-.9-2.4-.9-.3-.8-.8-1-.8-1-.7-.4 0-.4 0-.4.8 0 1.2.8 1.2.8.7 1.1 1.8.8 2.2.6.1-.5.3-.8.5-1-1.6-.2-3.3-.8-3.3-3.6 0-.8.3-1.4.8-2 0-.1-.4-1 .1-2 0 0 .6-.2 2 .8a7 7 0 0 1 3.7 0c1.4-1 2-.8 2-.8.5 1 .1 1.9.1 2 .5.6.8 1.2.8 2 0 2.8-1.7 3.4-3.3 3.6.3.2.5.7.5 1.4v2c0 .2.1.4.5.3A7.2 7.2 0 0 0 8 .8z"/></svg>
+      </a>
+    </footer>
+  </div>
+
+  <noscript>PlotPaste renders charts in your browser. Please enable JavaScript.</noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
